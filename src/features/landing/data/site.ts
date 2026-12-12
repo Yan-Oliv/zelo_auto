@@ -1,7 +1,7 @@
 import horizontalLogo from '@assets/logos/zelo_horizontal_logo_png_optimized.png'
 import iconLogo from '@assets/logos/zelo_icon_png_optimized.png'
 import mainLogo from '@assets/logos/zelo_logo_png_optimized.png'
-import omnyatechLogo from '@assets/parceiros/omnyatech.png'
+import ymadLogo from '@assets/parceiros/ymad.png'
 import skgLogo from '@assets/parceiros/skg.svg'
 import vintexLogo from '@assets/produtos/vintex-official-wordmark.webp'
 import vonixxLogo from '@assets/produtos/vonixx.png'
@@ -115,7 +115,7 @@ export const productBrands: (CarouselLogoItem & { href: string })[] = [
 ]
 
 export const partnerLogos: CarouselLogoItem[] = [
-  { name: 'OmnyaTech', logo: omnyatechLogo, style: 'partner', href: 'https://omnyatech.com.br/', hrefLabel: 'no site' },
+  { name: 'YMAD', logo: ymadLogo, style: 'partner', href: 'https://www.ymad.com.br/', hrefLabel: 'no site' },
   { name: 'SKG', logo: skgLogo, style: 'partner', href: 'https://www.instagram.com/skgclub.lamartine/', hrefLabel: 'no Instagram' },
 ]
 
