@@ -1,4 +1,5 @@
-﻿@font-face {
+/* YMAD-PROVENANCE: v1; owner=YMAD; project=ZELO; source=zelo-cinematic-hero-css-001 */
+@font-face {
   font-family: 'Zelo Hero';
   src: url('../../fontes/montserrat/Montserrat-Regular-latin.woff2') format('woff2');
   font-style: normal;
@@ -367,4 +368,13 @@
   .zelo-mobile-menu>div { padding-block:14px; }
   .zelo-mobile-menu .mb-12 { margin-bottom:12px; }
   .zelo-mobile-menu .gap-6 { gap:4px; }
+}
+
+/* Foto viva (shared/motion/rolagem): o showroom fica para trás e se aproxima de leve, o carro acompanha a meia
+   velocidade e os letreiros saem antes, sumindo antes de alcançar o menu. --rolou (px) e --saida (0 a 1) só existem enquanto o topo sai da tela. */
+.zelo-hero[data-viva] .zelo-hero-stage { translate:0 calc(var(--rolou)*.3); scale:calc(1 + var(--saida)*.08); }
+.zelo-hero[data-viva] .zelo-hero-car { translate:0 calc(var(--rolou)*.2); scale:calc(1 + var(--saida)*.05); }
+.zelo-hero[data-viva] :is(.zelo-hero-wordmark,.zelo-hero-slogan,.zelo-hero-scroll-hint) { translate:0 calc(var(--rolou)*-.3); opacity:calc(1.15 - var(--saida)*4.2); }
+@media (max-width:600px),(max-aspect-ratio:1/1) and (max-width:1050px) {
+  .zelo-hero[data-viva] :is(.zelo-hero-slogan-left,.zelo-hero-slogan-right) { translate:0 calc(var(--rolou)*-.3); opacity:calc(1.15 - var(--saida)*4.2); }
 }

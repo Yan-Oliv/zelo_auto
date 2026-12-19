@@ -1,4 +1,9 @@
+// YMAD-PROVENANCE: v1; owner=YMAD; project=ZELO; source=zelo-instagram-feed
+import { resolveToken, type TokenStore } from './_instagram-token.ts'
+
 export type InstagramFeedEnv = {
+  /** Workers KV com o token renovado (opcional; sem ele não há renovação automática). */
+  INSTAGRAM_TOKENS?: TokenStore
   INSTAGRAM_API_MODE?: string
   INSTAGRAM_GRAPH_USER_ID?: string
   INSTAGRAM_ACCESS_TOKEN?: string
@@ -19,6 +24,8 @@ const NO_STORE = 'private, no-store, max-age=0'
 const SUCCESS_CACHE = 'public, max-age=900, stale-while-revalidate=3600, stale-if-error=3600'
 const FIELDS = 'id,caption,media_type,media_url,thumbnail_url,permalink,timestamp,children{media_type,media_url,thumbnail_url}'
 const REQUEST_TIMEOUT_MS = 8_000
+/** Nunca 502/504: o Cloudflare troca o corpo dessas respostas pela página dele e esconde a causa. */
+const UNAVAILABLE = 503
 
 function json(body: unknown, status: number, cacheControl = NO_STORE, extraHeaders?: Record<string, string>) {
   const headers = new Headers(extraHeaders)
@@ -103,16 +110,23 @@ function retryAfterSeconds(value: string | null): number | undefined {
   return Math.max(0, Math.min(Math.ceil((date - Date.now()) / 1_000), 86_400))
 }
 
-export async function handleInstagramFeed(env: InstagramFeedEnv, signal?: AbortSignal): Promise<Response> {
+export async function handleInstagramFeed(
+  env: InstagramFeedEnv,
+  signal?: AbortSignal,
+  waitUntil?: (task: Promise<unknown>) => void,
+): Promise<Response> {
   if (env.INSTAGRAM_API_MODE?.trim() !== 'instagram-login') {
     return json({ error: { category: 'configuration', message: 'Instagram feed is unavailable.' } }, 503)
   }
 
   const userId = env.INSTAGRAM_GRAPH_USER_ID?.trim()
-  const accessToken = env.INSTAGRAM_ACCESS_TOKEN?.trim()
-  if (!userId || !/^\d{1,32}$/.test(userId) || !accessToken) {
+  const secret = env.INSTAGRAM_ACCESS_TOKEN?.trim()
+  if (!userId || !/^\d{1,32}$/.test(userId) || !secret) {
     return json({ error: { category: 'configuration', message: 'Instagram feed is unavailable.' } }, 503)
   }
+
+  const { token: accessToken, renew } = await resolveToken(secret, waitUntil ? env.INSTAGRAM_TOKENS : undefined)
+  if (renew) waitUntil?.(renew())
 
   const upstreamUrl = new URL(`https://graph.instagram.com/${userId}/media`)
   upstreamUrl.searchParams.set('fields', FIELDS)
@@ -141,18 +155,20 @@ export async function handleInstagramFeed(env: InstagramFeedEnv, signal?: AbortS
       if (upstream.status === 401 || upstream.status === 403) category = 'authentication'
       else if (upstream.status === 400) {
         try {
-          const body = await upstream.json() as { error?: { code?: unknown } }
-          if (body.error?.code === 190 || body.error?.code === '190') category = 'authentication'
+          const body = await upstream.json() as { error?: { code?: unknown; error_subcode?: unknown } }
+          const code = Number(body.error?.code)
+          if (code === 190) category = 'authentication'
+          else if (code === 200 && Number(body.error?.error_subcode) === 5258005) category = 'app_blocked' // a Meta bloqueou o aplicativo
         } catch { /* Return a sanitized category when the upstream body is malformed. */ }
       }
-      return json({ error: { category, message: 'Instagram feed is temporarily unavailable.' } }, 502)
+      return json({ error: { category, message: 'Instagram feed is temporarily unavailable.' } }, UNAVAILABLE)
     }
 
     let body: { data?: unknown }
     try {
       body = await upstream.json() as { data?: unknown }
     } catch {
-      return json({ error: { category: 'upstream', message: 'Instagram feed is temporarily unavailable.' } }, 502)
+      return json({ error: { category: 'upstream', message: 'Instagram feed is temporarily unavailable.' } }, UNAVAILABLE)
     }
     const data = Array.isArray(body.data)
       ? body.data.map(normalizePost).filter((post) => post !== null).slice(0, 6)
@@ -160,6 +176,6 @@ export async function handleInstagramFeed(env: InstagramFeedEnv, signal?: AbortS
     return json({ data }, 200, NO_STORE, { 'cloudflare-cdn-cache-control': SUCCESS_CACHE })
   } catch (error) {
     const timedOut = error instanceof Error && error.name === 'TimeoutError'
-    return json({ error: { category: timedOut ? 'timeout' : 'unavailable', message: 'Instagram feed is temporarily unavailable.' } }, timedOut ? 504 : 502)
+    return json({ error: { category: timedOut ? 'timeout' : 'unavailable', message: 'Instagram feed is temporarily unavailable.' } }, UNAVAILABLE)
   }
 }

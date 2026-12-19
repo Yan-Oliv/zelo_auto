@@ -34,4 +34,6 @@ Owner setup for live verification:
 3. Set `INSTAGRAM_API_MODE=instagram-login`, `INSTAGRAM_GRAPH_USER_ID` to that account's numeric Instagram user ID, and `INSTAGRAM_ACCESS_TOKEN` as server-only variables in the Cloudflare Pages project. For local development, use an ignored `.dev.vars` file. Never place credentials in a `VITE_` variable, source control, screenshots, or chat.
 4. Re-test `/api/instagram-feed` and confirm six or fewer official posts, real Instagram permalinks, and no token in request URLs or browser assets. If Meta still returns an authentication category, renew authorization through the official flow and check the app permission/account selection in Meta; do not paste the token into a support request.
 
+Token renewal: bind a Workers KV namespace to the Pages project as `INSTAGRAM_TOKENS` (Settings > Bindings). The function then renews the 60-day token in the background every 7 days of traffic and stores it in KV; replacing the secret discards the stored one. Without the binding nothing is renewed. Failures return 503 with `error.category` (`authentication`: expired or invalid token; `app_blocked`: Meta blocked the app).
+
 Never expose the token through a `VITE_` variable or commit `.env`.

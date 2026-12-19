@@ -1,3 +1,4 @@
+// YMAD-PROVENANCE: v1; owner=YMAD; project=ZELO; source=zelo-landing-page-001
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { ArrowUpRight, CalendarDays, ChevronDown, Search, Menu, X } from 'lucide-react'
 import clsx from 'clsx'
@@ -7,6 +8,7 @@ import { useMotionSettings } from '@shared/motion/MotionSettings'
 import { ConsentControls } from '@shared/analytics/ConsentControls'
 import { useCommercialAnalytics } from '@shared/analytics/useCommercialAnalytics'
 import { track } from '@shared/analytics/analytics'
+import { useRolagem } from '@shared/motion/rolagem/useRolagem'
 import './CinematicHero.css'
 import './EditorialLanding.css'
 
@@ -75,6 +77,7 @@ export function LandingPage() {
     if (!bodyMounted || !window.location.hash || window.location.hash === '#hero') return
     document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' })
   }, [bodyMounted])
+  useRolagem(clientReady && !heroReducedMotion, bodyMounted)
   const backdropRef = useRef<HTMLImageElement>(null)
   const carRef = useRef<HTMLImageElement>(null)
   const headerLogoRef = useRef<HTMLImageElement>(null)

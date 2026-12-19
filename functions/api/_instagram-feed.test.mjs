@@ -66,11 +66,21 @@ test('Instagram feed fails closed and returns sanitized, cached media with retry
     )
     const auth = await handleInstagramFeed(env)
     const authBody = await auth.text()
-    assert.equal(auth.status, 502)
+    assert.equal(auth.status, 503)
     assert.equal(auth.headers.get('cache-control'), 'private, no-store, max-age=0')
     assert.equal(auth.headers.has('cloudflare-cdn-cache-control'), false)
     assert.match(authBody, /authentication/)
     assert.doesNotMatch(authBody, /TEST_TOKEN|must not leak/)
+
+    globalThis.fetch = async () => Response.json({ error: { code: 200, error_subcode: 5258005 } }, { status: 400 })
+    const blocked = await handleInstagramFeed(env)
+    assert.equal(blocked.status, 503)
+    assert.equal((await blocked.json()).error.category, 'app_blocked')
+
+    globalThis.fetch = async () => { throw new DOMException('slow', 'TimeoutError') }
+    const slow = await handleInstagramFeed(env)
+    assert.equal(slow.status, 503)
+    assert.equal((await slow.json()).error.category, 'timeout')
 
     globalThis.fetch = async () => Response.json({}, { status: 429, headers: { 'retry-after': '17' } })
     const limited = await handleInstagramFeed(env)

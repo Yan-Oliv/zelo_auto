@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://zelo.omnyatech.com.br/sitemap.xml
+Sitemap: https://www.zelo.ymad.com.br/sitemap.xml

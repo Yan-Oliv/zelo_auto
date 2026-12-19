@@ -1,3 +1,4 @@
+/* YMAD-PROVENANCE: v1; owner=YMAD; project=ZELO; source=zelo-index-css-001 */
 @font-face {
   font-family: 'Eurostile Extended';
   src:
@@ -842,4 +843,22 @@ body {
   html {
     scroll-behavior: auto;
   }
+}
+
+/* Rolagem com inércia (Lenis) e títulos por máscara */
+html.lenis { scroll-behavior:auto; }
+html.lenis,html.lenis body { height:auto; }
+/* hidden no body cria outra caixa de rolagem e impede a história de grudar; clip corta a sobra do mesmo jeito */
+html.lenis body { overflow-x:clip; }
+.lenis:not(.lenis-autoToggle).lenis-stopped { overflow:clip; }
+.linha-mask { margin:-.16em -.08em -.16em; padding:.16em .08em .16em; }
+:has(>.linha-mask) { display:flex; flex-direction:column; }
+[data-sem-fade] { opacity:1!important; transform:none!important; }
+
+/* Troca de página sem piscar (início e páginas de erro): a marca desliza de um lugar ao outro. Navegador sem
+   suporte ignora. */
+@media (prefers-reduced-motion:no-preference) {
+  @view-transition { navigation:auto; }
+  .zelo-header-brand img,.ze-error__logo { view-transition-name:marca; }
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) { animation-duration:.5s; animation-timing-function:cubic-bezier(.4,0,.1,1); }
 }

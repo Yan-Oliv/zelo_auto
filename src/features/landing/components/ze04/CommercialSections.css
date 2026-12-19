@@ -1,3 +1,4 @@
+/* YMAD-PROVENANCE: v1; owner=YMAD; project=ZELO; source=zelo-commercial-sections-css-001 */
 @font-face { font-family:'Montserrat'; src:url('../../../../fontes/montserrat/Montserrat-Regular-latin.woff2') format('woff2'); font-style:normal; font-weight:400; font-display:swap; }
 .ze4-services,.ze4-process,.ze4-quality,.ze4-results { position:relative; isolation:isolate; scroll-margin-top:100px; font-family:'Montserrat',sans-serif; font-weight:400; }
 .ze4-services,.ze4-process,.ze4-quality { color:var(--ze4-ink,#161719); background:var(--ze4-canvas,#fafaf8); }
@@ -264,3 +265,26 @@
   .ze4-page[data-editorial-font="ready"] .ze4-commercial-title { font-size:clamp(24px,6.6vw,36px); letter-spacing:-.055em; }
   .ze4-page[data-editorial-font="ready"] .ze4-quality h2 { font-size:clamp(23px,6.1vw,33px); letter-spacing:-.04em; white-space:normal; }
 }
+
+/* Processo Zelo preso na tela (shared/motion/rolagem): a seção gruda (sticky) enquanto a página percorre --curso
+   e solta sozinha no fim. */
+.ze4-process-trilho { position:relative; scroll-margin-top:100px; }
+.ze4-process-trilho[data-presa] { scroll-margin-top:0; background:var(--ze4-canvas,#fafaf8); }
+[data-presa]::after { content:''; display:block; height:var(--curso,0px); }
+[data-presa]>.ze4-process { position:sticky; top:0; display:flex; flex-direction:column; justify-content:center; min-height:100svh; padding-top:calc(var(--zelo-nav-height,100px) + 12px); padding-bottom:20px; }
+[data-presa] .ze4-process-aside { top:calc(var(--zelo-nav-height,100px) + 24px); }
+[data-presa] .ze4-process-step { transition:opacity .5s ease,translate .6s cubic-bezier(.16,1,.3,1); }
+[data-presa] .ze4-process-step:is([data-etapa='feita'],[data-etapa='atual']) { opacity:1!important; transform:none!important; }
+[data-presa] .ze4-process-number>span { transition:background-color .5s ease,color .5s ease,border-color .5s ease; }
+[data-presa] .ze4-process-step[data-etapa='atual'] .ze4-process-number>span { background:#83591a; border-color:#83591a; color:#fff; }
+[data-presa] .ze4-process-number>i { transform:scaleX(1)!important; transition:scale .7s cubic-bezier(.16,1,.3,1); scale:1 1; }
+[data-presa] .ze4-process-step[data-etapa='depois'] .ze4-process-number>i { scale:0 1; }
+[data-presa] .ze4-process-step-photo>img { transition:scale .8s cubic-bezier(.16,1,.3,1),box-shadow .6s ease; }
+[data-presa='lado'] .ze4-process-step[data-etapa='atual'] .ze4-process-step-photo>img { scale:1.06; box-shadow:0 16px 34px #29251f40; }
+[data-presa='lado'] .ze4-process-step[data-etapa='depois'] { opacity:.3!important; transform:none!important; translate:0 18px; }
+/* celular: uma etapa por vez, no mesmo lugar */
+[data-presa='pilha'] .ze4-process-timeline { grid-template-columns:minmax(0,1fr); }
+[data-presa='pilha'] .ze4-process-step { grid-area:1/1; }
+[data-presa='pilha'] .ze4-process-number>i { display:none; }
+[data-presa='pilha'] .ze4-process-step[data-etapa='depois'] { opacity:0!important; transform:none!important; translate:0 44px; }
+[data-presa='pilha'] .ze4-process-step[data-etapa='feita'] { opacity:0!important; translate:0 -28px; }

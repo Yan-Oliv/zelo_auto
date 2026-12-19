@@ -1,3 +1,4 @@
+// YMAD-PROVENANCE: v1; owner=YMAD; project=ZELO; source=zelo-commercial-sections-001
 import { useId, useState, type CSSProperties, type ReactNode, type SVGProps } from 'react'
 import { m, useReducedMotion } from 'framer-motion'
 import { Armchair, ArrowRight, ChartNoAxesColumnIncreasing, Check, ChevronLeft, ChevronRight, Diamond, Droplets, Leaf, ShieldCheck, Sparkles } from 'lucide-react'
@@ -162,7 +163,7 @@ const processSteps = [
 
 function ProcessStep({ step, index }: { step: typeof processSteps[number]; index: number }) {
   const reduced = useReducedMotion()
-  return <m.li className="ze4-process-step" initial={reduced ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 0.7, delay: reduced ? 0 : index * 0.14, ease }}>
+  return <m.li className="ze4-process-step" data-etapa="" initial={reduced ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.1 }} transition={{ duration: 0.7, delay: reduced ? 0 : index * 0.14, ease }}>
     <div className="ze4-process-number"><span>{String(index + 1).padStart(2, '0')}</span><m.i aria-hidden="true" initial={reduced ? false : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: 0.8, delay: reduced ? 0 : index * 0.14, ease }} /></div>
     <div className="ze4-process-step-photo"><NearImage src={editorial(step.image)} width="600" height="250" alt="" loading="lazy" decoding="async" /><ChevronRight aria-hidden="true" /></div>
     <h3>{step.title}</h3><p>{step.description}</p>
@@ -171,7 +172,9 @@ function ProcessStep({ step, index }: { step: typeof processSteps[number]; index
 
 export function ProcessSection() {
   return (
-    <section id="processo" className="ze4-process" aria-labelledby="ze4-process-title">
+    // A seção gruda na tela e a rolagem acende uma etapa por vez (shared/motion/rolagem); sem isso, é uma seção comum.
+    <div id="processo" className="ze4-process-trilho" data-historia="">
+    <section className="ze4-process" data-historia-palco="" aria-labelledby="ze4-process-title">
       <span id="sobre" className="ze4-anchor-alias" aria-hidden="true" />
       <div className="ze4-process-scene" aria-hidden="true"><NearImage original src={editorial('process-detail')} width="1600" height="1100" alt="" loading="lazy" decoding="async" /><OutlineWord /></div>
       <div className="ze4-process-aside" aria-hidden="true">Cuidado<br />Técnica<br />Produtos<br />Detalhes<br />Confiança<span /></div>
@@ -184,6 +187,7 @@ export function ProcessSection() {
         <ol className="ze4-process-timeline">{processSteps.map((step, index) => <ProcessStep key={step.title} step={step} index={index} />)}</ol>
       </div>
     </section>
+    </div>
   )
 }
 

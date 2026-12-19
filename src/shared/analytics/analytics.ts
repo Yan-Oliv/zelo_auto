@@ -1,3 +1,4 @@
+// YMAD-PROVENANCE: v1; owner=YMAD; project=ZELO; source=zelo-analytics
 export const MEASUREMENT_ID = 'G-E9SKGKCQXX'
 export const CONSENT_KEY = 'zelo:analytics-consent:v1'
 export type Consent = 'unset' | 'granted' | 'denied'
@@ -21,7 +22,9 @@ declare global {
     __ZELO_ANALYTICS_DIAGNOSTIC__?: boolean
   }
 }
-const canonical = 'https://zelo.omnyatech.com.br/'
+const canonical = 'https://www.zelo.ymad.com.br/'
+/** Endereços públicos medidos: o oficial e o antigo, enquanto ele ainda responder. */
+const liveHosts = ['www.zelo.ymad.com.br', 'zelo.ymad.com.br', 'zelo.omnyatech.com.br']
 const title = 'Zelo Estética Automotiva em Catalão – GO'
 const sections = ['hero', 'servicos', 'processo', 'resultados', 'avaliacoes', 'contato', 'instagram', 'marcas', 'localizacao']
 const locations = ['header', 'services', 'results', 'location', 'footer', 'instagram_grid', 'reviews']
@@ -34,7 +37,7 @@ const allowed: Record<string, Record<string, readonly string[] | 'count'>> = {
   instagram_click: { cta_location: locations, link_type: ['profile', 'post'] },
   directions_click: { cta_location: locations }, google_reviews_click: { cta_location: locations, review_action: ['view', 'write'] },
   internal_search: { result_count: 'count', selected_section: sections },
-  before_after_interaction: { comparator_id: ['paint', 'seats', 'carpet'] },
+  before_after_interaction: { comparator_id: ['paint', 'motos', 'interior'] },
 }
 function readConsent(): Consent {
   try {
@@ -50,7 +53,7 @@ let initialized = false
 let viewed = false
 const subscribers = new Set<() => void>()
 const eligible = () => window.location.pathname === '/'
-const live = () => import.meta.env.PROD && window.location.hostname === 'zelo.omnyatech.com.br'
+const live = () => import.meta.env.PROD && liveHosts.includes(window.location.hostname)
 const diagnostic = () => !live() && window.__ZELO_ANALYTICS_DIAGNOSTIC__ === true
 function command(...args: unknown[]) { try { window.gtag?.(...args) } catch { /* Analytics never interrupts a CTA. */ } }
 const denied = { analytics_storage: 'denied', ad_storage: 'denied', ad_user_data: 'denied', ad_personalization: 'denied' }
