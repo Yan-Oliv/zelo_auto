@@ -1,12 +1,12 @@
 import type { ReactNode } from 'react'
 import { m, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowRight, ArrowUpRight, CalendarDays, Camera, Check, Clock3, Film, Images, MapPin, MessageCircle, Navigation, Star, Users } from 'lucide-react'
+import { ArrowRight, ArrowUpRight, CalendarDays, Camera, Clock3, Film, Images, MapPin, MessageCircle, Navigation, Star } from 'lucide-react'
 import { locationInfo, partnerLogos, scheduleRows, siteConfig } from '../../data/site'
 import { googleReviewLinks } from '../../data/googleReviewLinks'
 import { useInstagramFeed, type InstagramFeedPost } from '../../hooks/useInstagramFeed'
-import { useGoogleReviews, type VerifiedGoogleReviews } from '../../hooks/useGoogleReviews'
-export type { VerifiedGoogleReview, VerifiedGoogleReviews } from '../../hooks/useGoogleReviews'
+import { useCustomerReviews, type CustomerReview } from '../../hooks/useCustomerReviews'
+import { nomesServicos } from '../../../avaliacoes/servicos'
 import { NearImage } from './NearImage'
 import './CommunityContact.css'
 
@@ -66,47 +66,53 @@ function CommunityStars({ rating }: { rating: number }) {
   return <span className="ze4-review-stars" role="img" aria-label={`${rating.toLocaleString('pt-BR')} de 5 estrelas`}>{Array.from({ length: 5 }, (_, i) => <m.span className="ze4-review-star" key={i} aria-hidden="true" initial={reducedMotion ? false : { opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ duration: reducedMotion ? 0 : 0.4, delay: reducedMotion ? 0 : i * 0.06 }}><Star size={16} /><span style={{ width: `${Math.max(0, Math.min(1, rating - i)) * 100}%` }}><Star size={16} fill="currentColor" /></span></m.span>)}</span>
 }
 
-export function GoogleReviewsSection({ data: suppliedData }: { data?: VerifiedGoogleReviews }) {
-  const feed = useGoogleReviews(!suppliedData)
-  const [hasRetried, setHasRetried] = useState(false)
-  const data = suppliedData ?? feed.data
-  const status = suppliedData ? (suppliedData.total === 0 ? 'empty' : 'verified') : feed.status
-  const reviewActionUrl = data?.reviewActionUrl || googleReviewLinks.reviewActionUrl
-  const sourceUrl = data?.sourceUrl || googleReviewLinks.sourceUrl
+/** Foto pública do autor, exigida pelo Google; sem foto, ou se ela falhar, fica a inicial. */
+function ReviewAvatar({ review }: { review: CustomerReview }) {
+  const [failed, setFailed] = useState(false)
+  return <span className="ze4-review-avatar" aria-hidden="true">{review.foto && !failed
+    ? <img src={review.foto} alt="" width={48} height={48} loading="lazy" decoding="async" onError={() => setFailed(true)} />
+    : [...review.nome][0]}</span>
+}
+
+const reviewDate = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'America/Sao_Paulo' })
+
+export function CustomerReviewsSection() {
+  const { ref, data, status, retry } = useCustomerReviews()
+  const [expanded, setExpanded] = useState(false)
   const loading = status === 'loading'
+  const verified = status === 'verified' && data && data.media !== null ? { ...data, media: data.media } : null
   const unavailableCards = [
     { icon: <Camera size={23} />, title: 'Acompanhe o nosso dia a dia', description: 'Bastidores e cuidados no perfil oficial.', action: 'Abrir Instagram', href: siteConfig.instagramLink },
     { icon: <MessageCircle size={23} />, title: 'Converse com a nossa equipe', description: 'Tire dúvidas e encontre o cuidado para seu carro.', action: 'Falar no WhatsApp', href: siteConfig.whatsappLink },
     { icon: <MapPin size={23} />, title: 'Conheça a Zelo de perto', description: 'Estamos esperando você em Catalão – GO.', action: 'Como chegar', href: locationInfo.mapsLink },
   ]
-  return <section ref={feed.ref} id="avaliacoes" className="ze4-google-reviews" aria-labelledby="ze4-reviews-title" data-reviews-state={status}>
+  return <section ref={ref} id="avaliacoes" className="ze4-google-reviews" aria-labelledby="ze4-reviews-title" data-reviews-state={status}>
     <header className="ze4-community-heading">
       <CommunityReveal><CommunityEyebrow>CONFIANÇA QUE GERA HISTÓRIAS</CommunityEyebrow></CommunityReveal>
-      <CommunityReveal delay={0.08}><h2 id="ze4-reviews-title" className="ze4-community-title">AVALIAÇÕES<br /><span>GOOGLE</span></h2></CommunityReveal>
+      <CommunityReveal delay={0.08}><h2 id="ze4-reviews-title" className="ze4-community-title">AVALIAÇÕES<br /><span>DE CLIENTES</span></h2></CommunityReveal>
       <CommunityReveal delay={0.16}><p className="ze4-community-description">A satisfação dos nossos clientes é o que nos move. Confira o que eles dizem sobre a experiência na Zelo Auto Estética.</p></CommunityReveal>
     </header>
     <div className="ze4-review-content" aria-busy={loading}>
     <CommunityReveal className="ze4-review-summary" delay={0.05}>
-      {loading ? <div className="ze4-review-skeleton ze4-review-skeleton-summary" aria-hidden="true" /> : data && data.average !== null ? <CommunityReveal className="ze4-review-summary-data"><div className="ze4-review-score"><strong>{data.average.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong><CommunityStars rating={data.average} /></div><div className="ze4-review-total"><strong>{data.total.toLocaleString('pt-BR')}</strong><span>AVALIAÇÕES NO GOOGLE</span><p>Experiências compartilhadas por nossos clientes.</p></div></CommunityReveal> : <><span className="ze4-google-letter" aria-hidden="true">G</span><div><strong>CONFIANÇA EM CADA DETALHE</strong><p>{status === 'empty' ? 'Ainda não há avaliações disponíveis no Google.' : 'As avaliações estão indisponíveis aqui no momento.'}</p><span className="ze4-review-availability">Consulte as opiniões na fonte oficial.</span></div></>}
+      {loading ? <div className="ze4-review-skeleton ze4-review-skeleton-summary" aria-hidden="true" /> : verified ? <CommunityReveal className="ze4-review-summary-data"><div className="ze4-review-score"><strong>{verified.media.toLocaleString('pt-BR', { minimumFractionDigits: 1, maximumFractionDigits: 1 })}</strong><CommunityStars rating={verified.media} /></div><div className="ze4-review-total"><strong>{verified.total.toLocaleString('pt-BR')}</strong><span>{verified.total === 1 ? 'AVALIAÇÃO DE CLIENTE' : 'AVALIAÇÕES DE CLIENTES'}</span><p>Experiências compartilhadas por nossos clientes.</p></div></CommunityReveal> : <><span className="ze4-google-letter" aria-hidden="true"><Star size={34} /></span><div><strong>{status === 'empty' ? 'SEJA O PRIMEIRO A AVALIAR' : 'CONFIANÇA EM CADA DETALHE'}</strong><p>{status === 'empty' ? 'Já cuidou do seu veículo com a gente? Conte como foi.' : 'As avaliações não carregaram agora.'}</p></div></>}
     </CommunityReveal>
-    <div className="ze4-review-list">
-      {data && data.total > 0 && data.reviews.length === 0 && <p className="ze4-review-no-snippets">A nota e o total estão disponíveis. Consulte os comentários diretamente no Google.</p>}
-      {loading ? Array.from({ length: 3 }, (_, index) => <div key={index} className="ze4-review-card ze4-review-skeleton" aria-hidden="true" />) : data && data.total > 0 ? data.reviews.slice(0, 3).map((review, index) => <CommunityReveal key={review.id} delay={0.1 + index * 0.1} className="ze4-review-card"><span className="ze4-review-avatar" aria-hidden="true">{review.author.slice(0, 1)}</span><div><h3>{review.authorUrl ? <a href={review.authorUrl} target="_blank" rel="noopener noreferrer">{review.author}</a> : review.author}</h3><div className="ze4-review-meta"><CommunityStars rating={review.rating} /><span>{review.dateLabel}</span></div>{review.comment && <p className="ze4-review-comment">{review.comment}</p>}<a data-analytics-review="view" href={review.sourceUrl} target="_blank" rel="noopener noreferrer" aria-label={`Ler avaliação completa de ${review.author} no Google`}>Ler no Google <ArrowUpRight size={13} aria-hidden="true" /></a></div></CommunityReveal>) : unavailableCards.map((card, index) => <CommunityReveal key={card.title} delay={0.1 + index * 0.1} className="ze4-review-card ze4-review-unavailable"><span className="ze4-review-info-icon" aria-hidden="true">{card.icon}</span><div><span className="ze4-review-editorial-label">CANAL INSTITUCIONAL DA ZELO</span><h3>{card.title}</h3><p>{card.description}</p><a href={card.href} target="_blank" rel="noopener noreferrer">{card.action}<ArrowUpRight size={13} aria-hidden="true" /></a></div></CommunityReveal>)}
+    <div id="ze4-review-list" className="ze4-review-list">
+      {loading ? Array.from({ length: 3 }, (_, index) => <div key={index} className="ze4-review-card ze4-review-skeleton" aria-hidden="true" />) : verified ? verified.itens.slice(0, expanded ? undefined : 3).map((review, index) => <CommunityReveal key={review.id} delay={Math.min(index, 3) * 0.1} className="ze4-review-card"><ReviewAvatar review={review} /><div><h3>{review.nome}</h3><div className="ze4-review-meta"><CommunityStars rating={review.nota} /><span>{reviewDate.format(review.data)}</span></div><p className="ze4-review-comment" data-expanded={expanded}>{review.texto}</p><p className="ze4-review-services">{[...nomesServicos(review.servicos), review.veiculo].filter(Boolean).join(' · ')}</p></div></CommunityReveal>) : unavailableCards.map((card, index) => <CommunityReveal key={card.title} delay={0.1 + index * 0.1} className="ze4-review-card ze4-review-unavailable"><span className="ze4-review-info-icon" aria-hidden="true">{card.icon}</span><div><span className="ze4-review-editorial-label">CANAL INSTITUCIONAL DA ZELO</span><h3>{card.title}</h3><p>{card.description}</p><a href={card.href} target="_blank" rel="noopener noreferrer">{card.action}<ArrowUpRight size={13} aria-hidden="true" /></a></div></CommunityReveal>)}
     </div>
     </div>
     <CommunityReveal className="ze4-reviews-actions" delay={0.2}>
-      <a data-analytics-review="view" href={sourceUrl} aria-label="Ver todas as avaliações no Google (abre em nova aba)" className="ze4-button-outline" target="_blank" rel="noopener noreferrer">VER TODAS AS AVALIAÇÕES<ArrowRight size={20} aria-hidden="true" /></a>
-      {reviewActionUrl && <a data-analytics-review="write" href={reviewActionUrl} aria-label="Avaliar no Google (abre em nova aba)" className="ze4-review-write" target="_blank" rel="noopener noreferrer">AVALIAR NO GOOGLE<ArrowUpRight size={16} aria-hidden="true" /></a>}
+      <a href="/avaliar" className="ze4-button-outline">NOS AVALIE AGORA<ArrowRight size={20} aria-hidden="true" /></a>
+      <a data-analytics-review="write" href={googleReviewLinks.reviewActionUrl} aria-label="Nos avalie também no Google (abre em nova aba)" className="ze4-review-write" target="_blank" rel="noopener noreferrer">NOS AVALIE TAMBÉM NO GOOGLE<ArrowUpRight size={16} aria-hidden="true" /></a>
     </CommunityReveal>
-    <CommunityReveal className="ze4-reviews-attribution" delay={0.26}><span className="ze4-reviews-source"><Check size={22} aria-hidden="true" />AVALIAÇÕES<br />DO GOOGLE</span><span><Users size={23} aria-hidden="true" />EXPERIÊNCIAS<br />COMPARTILHADAS</span><a data-analytics-review="view" href={sourceUrl} target="_blank" rel="noopener noreferrer">Fonte: Google<ArrowUpRight size={14} aria-hidden="true" /></a></CommunityReveal>
     <div className="ze4-reviews-feedback">
-      <p className="ze4-reviews-status" role="status">{feed.refreshing ? 'Atualizando avaliações…' : feed.refreshError ? 'Não foi possível atualizar agora. As últimas avaliações carregadas continuam visíveis.' : loading ? 'Carregando avaliações do Google…' : data ? data.total === 0 ? 'Nenhuma avaliação disponível no Google no momento.' : 'Avaliações de clientes. Fonte: Google.' : 'As avaliações do Google estão indisponíveis no momento.'}</p>
-      {!suppliedData && !loading && <button type="button" className="ze4-review-retry" aria-disabled={feed.refreshing || feed.retrySeconds > 0} onClick={() => { setHasRetried(true); feed.refresh() }}>{feed.refreshing ? 'ATUALIZANDO…' : status === 'unavailable' ? feed.retrySeconds > 0 ? `TENTAR NOVAMENTE EM ${feed.retrySeconds}s` : 'TENTAR NOVAMENTE' : hasRetried ? 'ATUALIZAR NOVAMENTE' : 'ATUALIZAR AVALIAÇÕES'}</button>}
+      <p className="ze4-reviews-status" role="status">{loading ? 'Carregando avaliações…' : verified ? 'Avaliações enviadas por clientes com conta Google e publicadas após aprovação da Zelo.' : ''}</p>
+      {status === 'unavailable' ? <button type="button" className="ze4-review-retry" onClick={retry}>TENTAR NOVAMENTE</button>
+        : verified && <button type="button" className="ze4-review-retry" aria-expanded={expanded} aria-controls="ze4-review-list" onClick={() => setExpanded(value => !value)}>{expanded ? 'MOSTRAR MENOS' : verified.itens.length > 3 ? 'VER MAIS AVALIAÇÕES' : 'LER COMPLETAS'}</button>}
     </div>
   </section>
 }
 
-export function CommunitySection({ googleReviews }: { googleReviews?: VerifiedGoogleReviews }) {
+export function CommunitySection() {
   const sectionRef = useRef<HTMLDivElement>(null)
   const [displayReady, setDisplayReady] = useState(false)
   useEffect(() => {
@@ -125,7 +131,7 @@ export function CommunitySection({ googleReviews }: { googleReviews?: VerifiedGo
     if (sectionRef.current) observer.observe(sectionRef.current)
     return () => { active = false; observer.disconnect() }
   }, [])
-  return <div ref={sectionRef} className="ze4-community" data-display-font={displayReady ? 'ready' : 'deferred'}><NearImage original className="ze4-community-scene" src="/editorial/responsive/location-scene-1280.webp" alt="" width={1280} height={720} loading="lazy" decoding="async" /><div className="ze4-container ze4-community-columns"><InstagramSection /><GoogleReviewsSection data={googleReviews} /></div></div>
+  return <div ref={sectionRef} className="ze4-community" data-display-font={displayReady ? 'ready' : 'deferred'}><NearImage original className="ze4-community-scene" src="/editorial/responsive/location-scene-1280.webp" alt="" width={1280} height={720} loading="lazy" decoding="async" /><div className="ze4-container ze4-community-columns"><InstagramSection /><CustomerReviewsSection /></div></div>
 }
 
 export function LocationSection() {

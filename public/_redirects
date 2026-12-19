@@ -3,3 +3,5 @@
 /debug-model/ /debug-model 301
 /debug-crossfade / 200
 /debug-crossfade/ /debug-crossfade 301
+/admin /admin/avaliacoes 302
+/admin/ /admin/avaliacoes 302

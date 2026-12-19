@@ -1,5 +1,7 @@
 .ze4-community {
   position: relative;
+  /* O encaixe da rolagem para aqui: sem esta margem o menu fixo cobre os títulos. A folga de 48px sai do espaço interno do topo. */
+  scroll-margin-top: calc(var(--zelo-nav-height, 116px) - 48px);
   padding: clamp(38px, 3.5vw, 64px) 0 clamp(64px, 4.6vw, 84px);
   background: radial-gradient(ellipse at 4% 66%, #c7b89d19, transparent 42%), radial-gradient(ellipse at 99% 56%, #bca67b16, transparent 45%), var(--ze4-canvas, #fafaf8);
   color: var(--ze4-ink, #161719);
@@ -428,6 +430,8 @@
 .ze4-community .ze4-review-card:hover, .ze4-community .ze4-review-card:focus-within { border-color: #ba90494d; box-shadow: 0 11px 30px #30271916; translate: 0 -2px; }
 .ze4-community .ze4-instagram-tile:active, .ze4-community .ze4-reviews-actions a:active { filter: brightness(.94); }
 .ze4-community .ze4-review-info-icon, .ze4-community .ze4-review-avatar { flex-basis: 48px; height: 48px; font-size: 22px; }
+.ze4-review-avatar { overflow: hidden; }
+.ze4-review-avatar img { width: 100%; height: 100%; object-fit: cover; }
 .ze4-community .ze4-review-card h3 { margin-bottom: 5px; padding-right: 28px; font-size: 14px; line-height: 1.3; }
 .ze4-community .ze4-review-card p { font-size: 14px; line-height: 1.35; }
 .ze4-community .ze4-review-meta { margin-bottom: 7px; font-size: 12px; gap: 14px; }
@@ -531,3 +535,5 @@
 /* Owner-approved partner destinations (YMAD, SKG). */
 .ze4-footer-partners a { min-height:44px; border-radius:4px; }
 .ze4-footer-partners a:focus-visible { outline:2px solid #d0a95a; outline-offset:4px; }
+.ze4-community .ze4-review-card .ze4-review-services { margin-top: 6px; font-size: 12px; color: #805e27; }
+.ze4-community .ze4-review-comment[data-expanded='true'] { display: block; -webkit-line-clamp: none; }
