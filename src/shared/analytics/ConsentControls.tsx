@@ -8,7 +8,19 @@ export function ConsentControls() {
   const [analytics, setAnalytics] = useState(consent === 'granted')
   const closeRef = useRef<HTMLButtonElement>(null)
   const returnRef = useRef<HTMLElement | null>(null)
+  const noticeRef = useRef<HTMLElement>(null)
+  const noticeOpen = consent === 'unset' || preferences
   useEffect(() => { initializeAnalytics() }, [])
+  // Informa a altura do aviso para o botão flutuante do WhatsApp ficar acima dele em telas estreitas.
+  useEffect(() => {
+    const notice = noticeRef.current
+    if (!noticeOpen || !notice) return
+    const root = document.documentElement
+    const size = new ResizeObserver(() => root.style.setProperty('--zelo-aviso', `${notice.offsetHeight}px`))
+    size.observe(notice)
+    root.dataset.aviso = ''
+    return () => { size.disconnect(); delete root.dataset.aviso; root.style.removeProperty('--zelo-aviso') }
+  }, [noticeOpen])
   useEffect(() => {
     if (!preferences) return
     returnRef.current = document.activeElement as HTMLElement
@@ -18,7 +30,7 @@ export function ConsentControls() {
   const open = () => { setAnalytics(consent === 'granted'); setPreferences(true) }
   return <>
     <button className="zelo-privacy-access" type="button" onClick={open}>Privacidade e cookies</button>
-      {(consent === 'unset' || preferences) && <aside className="zelo-consent" aria-labelledby="zelo-consent-title">
+      {noticeOpen && <aside ref={noticeRef} className="zelo-consent" aria-labelledby="zelo-consent-title">
         <h2 id="zelo-consent-title">Privacidade e experiência</h2>
         <p>Utilizamos tecnologias opcionais para entender como nosso site é utilizado e melhorar sua experiência.</p>
         <div className="zelo-consent-actions">

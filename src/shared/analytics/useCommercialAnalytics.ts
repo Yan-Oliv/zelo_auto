@@ -9,6 +9,8 @@ export function useCommercialAnalytics() {
     function source(anchor: HTMLElement): Location {
       if (anchor.closest('footer')) return 'footer'
       if (anchor.closest('header, #zelo-mobile-menu')) return 'header'
+      if (anchor.closest('.zelo-whatsapp-float')) return 'floating'
+      if (anchor.closest('#hero')) return 'hero'
       if (anchor.closest('#servicos')) return 'services'
       if (anchor.closest('#resultados')) return 'results'
       if (anchor.closest('#instagram')) return 'instagram_grid'

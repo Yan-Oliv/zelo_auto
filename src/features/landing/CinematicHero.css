@@ -187,7 +187,7 @@
 .zelo-search-results p { padding-block: 14px; font-size: 13px; line-height: 1.6; }
 
 /* V4 starts after decoded artwork/fonts and a visible paint; returns are settled. */
-.zelo-hero[data-intro='waiting'] :is(.zelo-hero-stage,.zelo-hero-wordmark,.zelo-hero-car,.zelo-hero-slogan-left,.zelo-hero-slogan-right,.zelo-hero-scroll-hint) { opacity: 0; }
+.zelo-hero[data-intro='waiting'] :is(.zelo-hero-stage,.zelo-hero-wordmark,.zelo-hero-car,.zelo-hero-slogan-left,.zelo-hero-slogan-right,.zelo-hero-cta,.zelo-hero-scroll-hint) { opacity: 0; }
 .zelo-site-header[data-intro='waiting'] :is(.zelo-header-brand,.zelo-header-divider,.zelo-header-nav a,.zelo-header-actions > *) { opacity: 0; }
 .zelo-hero[data-intro='playing'] .zelo-hero-stage { animation: zelo-scene-arrive 1.6s ease-out both; }
 .zelo-hero[data-intro='playing'] .zelo-hero-wordmark { animation: zelo-outline-write 2.1s cubic-bezier(.2,.6,.2,1) .25s both; }
@@ -269,7 +269,7 @@
   .zelo-header-actions { gap: 5px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .zelo-hero :is(.zelo-hero-stage,.zelo-hero-wordmark,.zelo-hero-car,.zelo-hero-slogan-left,.zelo-hero-slogan-right,.zelo-hero-scroll-hint) { opacity: 1 !important; animation: none !important; }
+  .zelo-hero :is(.zelo-hero-stage,.zelo-hero-wordmark,.zelo-hero-car,.zelo-hero-slogan-left,.zelo-hero-slogan-right,.zelo-hero-cta,.zelo-hero-scroll-hint) { opacity: 1 !important; animation: none !important; }
   .zelo-site-header :is(.zelo-header-brand,.zelo-header-divider,.zelo-header-nav a,.zelo-header-actions > *) { opacity: 1 !important; animation: none !important; }
   .zelo-hero :is(.zelo-hero-reflection,.zelo-hero-ground-shadow) { animation: none !important; }
   .zelo-hero .zelo-hero-reflection { opacity: .44 !important; }
@@ -376,5 +376,31 @@
 .zelo-hero[data-viva] .zelo-hero-car { translate:0 calc(var(--rolou)*.2); scale:calc(1 + var(--saida)*.05); }
 .zelo-hero[data-viva] :is(.zelo-hero-wordmark,.zelo-hero-slogan,.zelo-hero-scroll-hint) { translate:0 calc(var(--rolou)*-.3); opacity:calc(1.15 - var(--saida)*4.2); }
 @media (max-width:600px),(max-aspect-ratio:1/1) and (max-width:1050px) {
-  .zelo-hero[data-viva] :is(.zelo-hero-slogan-left,.zelo-hero-slogan-right) { translate:0 calc(var(--rolou)*-.3); opacity:calc(1.15 - var(--saida)*4.2); }
+  .zelo-hero[data-viva] :is(.zelo-hero-slogan-left,.zelo-hero-slogan-right,.zelo-hero-cta) { translate:0 calc(var(--rolou)*-.3); opacity:calc(1.15 - var(--saida)*4.2); }
 }
+
+/* Chamada do topo, só em telas em pé. O letreiro sobe um pouco para ela caber entre o slogan e o carro,
+   acima do aviso de privacidade da primeira visita. */
+.zelo-hero-cta { display:none; }
+@media (max-aspect-ratio:1/1) and (max-width:1050px) {
+  .zelo-hero { --letreiro:max(22%,118px); }
+  .zelo-hero-wordmark { top:var(--letreiro); }
+  .zelo-hero-slogan-left { top:calc(var(--letreiro) - 32px); }
+  .zelo-hero-slogan-right { top:calc(var(--letreiro) + min(30.51vw,15.95svh) + 14px); }
+  .zelo-hero-cta { position:absolute; z-index:5; top:calc(var(--letreiro) + min(30.51vw,15.95svh) + 42px); left:50%; display:inline-flex; align-items:center; justify-content:center; gap:10px; min-height:48px; padding:0 22px; border-radius:17px; background:linear-gradient(180deg,#9a7223,#83591a); color:#fff; font-family:'Zelo Hero',Arial,sans-serif; font-size:14px; font-weight:600; letter-spacing:.03em; white-space:nowrap; text-decoration:none; transform:translateX(-50%); box-shadow:0 8px 24px #0006; }
+  .zelo-hero[data-intro='playing'] .zelo-hero-cta { animation:zelo-hint-arrive .7s ease-out .3s both; }
+}
+.zelo-hero-cta:focus-visible { outline:2px solid #fff; outline-offset:3px; }
+
+/* Botão flutuante do WhatsApp: abaixo do menu e do aviso de privacidade, dentro da área segura do celular. */
+.zelo-whatsapp-float { position:fixed; z-index:45; right:calc(20px + env(safe-area-inset-right,0px)); bottom:calc(20px + env(safe-area-inset-bottom,0px)); display:grid; place-items:center; width:56px; height:56px; border-radius:50%; background:#128c4b; color:#fff; box-shadow:0 6px 22px #0006; transition:background .2s; }
+.zelo-whatsapp-float:hover { background:#0f7a41; }
+.zelo-whatsapp-float:focus-visible { outline:3px solid #fff; outline-offset:2px; box-shadow:0 0 0 7px #128c4b; }
+@media (max-width:640px) {
+  .zelo-whatsapp-float { right:calc(14px + env(safe-area-inset-right,0px)); bottom:calc(16px + env(safe-area-inset-bottom,0px)); }
+  [data-aviso] .zelo-whatsapp-float { bottom:calc(var(--zelo-aviso,0px) + 24px); }
+  /* Primeira visita: o topo já tem a chamada logo acima do aviso. */
+  [data-aviso] .zelo-whatsapp-float[data-no-topo] { display:none; }
+}
+/* Folga no fim da página para o botão não encostar no texto do rodapé. */
+.ze4-page .zelo-privacy-access { padding-bottom:36px; }

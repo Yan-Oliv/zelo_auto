@@ -9,6 +9,7 @@ import { ConsentControls } from '@shared/analytics/ConsentControls'
 import { useCommercialAnalytics } from '@shared/analytics/useCommercialAnalytics'
 import { track } from '@shared/analytics/analytics'
 import { useRolagem } from '@shared/motion/rolagem/useRolagem'
+import { WhatsAppIcon } from './components/WhatsAppIcon'
 import './CinematicHero.css'
 import './EditorialLanding.css'
 
@@ -376,6 +377,10 @@ export function LandingPage() {
             <span className="zelo-hero-slogan-left">MAIS QUE ESTÉTICA.</span>
             <span className="zelo-hero-slogan-right">É VALORIZAÇÃO.</span>
           </div>
+          <a className="zelo-hero-cta" href={siteConfig.whatsappLink} data-analytics-quote target="_blank" rel="noopener noreferrer">
+            <WhatsAppIcon size={20} />
+            <span>{budgetLabel}</span>
+          </a>
           <a className="zelo-hero-scroll-hint" href="#servicos" aria-label="Role para explorar nossos serviços">
             <span>ROLE PARA EXPLORAR</span>
             <ChevronDown className="zelo-hero-chevron" size={26} strokeWidth={1.3} aria-hidden="true" />
@@ -386,6 +391,9 @@ export function LandingPage() {
       </main>
 
       {bodyReady && <Suspense fallback={null}><PremiumFooter /></Suspense>}
+      {clientReady && <a className="zelo-whatsapp-float" data-no-topo={onHero || undefined} href={siteConfig.whatsappLink} data-analytics-quote target="_blank" rel="noopener noreferrer" aria-label="Fale com a Zelo pelo WhatsApp">
+        <WhatsAppIcon size={30} />
+      </a>}
       {clientReady && <ConsentControls />}
     </div>
   )

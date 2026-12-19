@@ -3,7 +3,7 @@ export const MEASUREMENT_ID = 'G-E9SKGKCQXX'
 export const CONSENT_KEY = 'zelo:analytics-consent:v1'
 export type Consent = 'unset' | 'granted' | 'denied'
 export type Service = 'lavagem_completa' | 'limpeza_interna' | 'higienizacao_bancos' | 'higienizacao_carpete'
-export type Location = 'header' | 'services' | 'results' | 'location' | 'footer' | 'instagram_grid' | 'reviews'
+export type Location = 'header' | 'hero' | 'floating' | 'services' | 'results' | 'location' | 'footer' | 'instagram_grid' | 'reviews'
 type Events = {
   page_view: { page_location: string; page_title: string },
   quote_click: { cta_location: Location; service_context?: Service },
@@ -27,7 +27,7 @@ const canonical = 'https://www.zelo.ymad.com.br/'
 const liveHosts = ['www.zelo.ymad.com.br', 'zelo.ymad.com.br', 'zelo.omnyatech.com.br']
 const title = 'Zelo Estética Automotiva em Catalão – GO'
 const sections = ['hero', 'servicos', 'processo', 'resultados', 'avaliacoes', 'contato', 'instagram', 'marcas', 'localizacao']
-const locations = ['header', 'services', 'results', 'location', 'footer', 'instagram_grid', 'reviews']
+const locations = ['header', 'hero', 'floating', 'services', 'results', 'location', 'footer', 'instagram_grid', 'reviews']
 const services = ['lavagem_completa', 'limpeza_interna', 'higienizacao_bancos', 'higienizacao_carpete']
 const allowed: Record<string, Record<string, readonly string[] | 'count'>> = {
   page_view: { page_location: [canonical], page_title: [title] },
